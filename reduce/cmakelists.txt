@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.18)
+project(reduce LANGUAGES CXX CUDA)
+
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CUDA_STANDARD 14)
+
+# Enable debug information for Nsight Compute
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -lineinfo -cudart shared")
+
+# Enable separable device code compilation (required for CUDA Dynamic Parallelism)
+# This replaces -rdc=true and properly handles device linking in all generators
+set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
+
+add_executable(reduce reduce.cu)
+
+# conditionally define macros based on build configuration
+add_compile_definitions(
+    $<$<CONFIG:Debug>:DEBUG>
+    $<$<CONFIG:Release>:NDEBUG>
+)
+
+# Disable generation of .lib and .exp files for executable
+set_target_properties(reduce PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS OFF
+    LINK_FLAGS "/NOIMPLIB"
+)
+
+# execute reduce after build
+add_custom_command(TARGET reduce POST_BUILD
+    COMMENT "#####  Copying reduce to source directory  #####"
+    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:reduce> ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "#####  Running reduce  #####"
+    COMMAND $<TARGET_FILE:reduce>
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+)

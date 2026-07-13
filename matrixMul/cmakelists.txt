@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.18)
+project(matrixMul LANGUAGES CXX CUDA)
+
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CUDA_STANDARD 14)
+
+# Enable debug information for Nsight Compute
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -lineinfo")
+
+add_executable(matrixMul matrixMul.cu)
+
+# Link cuBLAS v2 library
+find_library(CUBLAS_LIBRARY cublas PATHS $ENV{CUDA_PATH}/lib/x64 $ENV{CUDA_PATH}/lib64)
+if(CUBLAS_LIBRARY)
+    target_link_libraries(matrixMul PRIVATE "${CUBLAS_LIBRARY}")
+else()
+    target_link_libraries(matrixMul PRIVATE cublas)
+endif()
+
+# 根据构建配置条件定义宏
+add_compile_definitions(
+    $<$<CONFIG:Debug>:DEBUG>
+    $<$<CONFIG:Release>:NDEBUG>
+)
+
+# Disable generation of .lib and .exp files for executable
+set_target_properties(matrixMul PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS OFF
+    LINK_FLAGS "/NOIMPLIB"
+)
+
+# execute matrixMul after build
+add_custom_command(TARGET matrixMul POST_BUILD
+    COMMENT "#####  Copying matrixMul to source directory  #####"
+    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:matrixMul> ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "#####  Running matrixMul  #####"
+    COMMAND $<TARGET_FILE:matrixMul>
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+)

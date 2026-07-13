@@ -1,0 +1,39 @@
+# Set default behavior to automatically normalize line endings to LF
+* text=auto
+
+# Source code files - force LF
+*.cu text eol=lf
+*.cpp text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.cuh text eol=lf
+*.hpp text eol=lf
+
+# Build configuration files - force LF
+CMakeLists.txt text eol=lf
+*.cmake text eol=lf
+*.cmake.in text eol=lf
+
+# Documentation files - force LF
+*.md text eol=lf
+*.txt text eol=lf
+
+# Shell scripts must use LF
+*.sh text eol=lf
+
+# PowerShell scripts use CRLF (Windows native)
+*.ps1 text eol=crlf
+
+# Batch files use CRLF (Windows native)
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# JSON configuration files
+*.json text eol=lf
+
+# Prevent binary files from being normalized
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
